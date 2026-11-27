@@ -1,29 +1,246 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>myshcm</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #0f1115;
-    color: #e8e8e8;
-    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  }
-  main { text-align: center; padding: 2rem; }
-  h1 { font-size: 3rem; letter-spacing: 0.05em; }
-  p { margin-top: 1rem; color: #9aa0a6; font-size: 1.1rem; }
-</style>
-</head>
-<body>
-  <main>
-    <h1>myshcm</h1>
-    <p>你好，这里是 myshcm 的小站。</p>
-  </main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>通知公告</title>
+    <style>
+      :root {
+        --bg: #f4f1ec;
+        --surface: #fffdf9;
+        --ink: #26221c;
+        --ink-soft: #5c554a;
+        --ink-faint: #8a8172;
+        --line: #ddd5c6;
+        --accent: #a4261f;
+        --accent-soft: #f7e9e4;
+        --shadow: 0 1px 2px rgba(60, 48, 30, .06), 0 8px 24px rgba(60, 48, 30, .05);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171512;
+          --surface: #211e1a;
+          --ink: #ece7dd;
+          --ink-soft: #b8b0a1;
+          --ink-faint: #8a8172;
+          --line: #3a352d;
+          --accent: #e0685e;
+          --accent-soft: #33231f;
+          --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+        line-height: 1.7;
+      }
+      .wrap {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 40px 20px 64px;
+      }
+      header.board-head {
+        text-align: center;
+        padding-bottom: 26px;
+        border-bottom: 3px double var(--accent);
+        margin-bottom: 8px;
+      }
+      header.board-head h1 {
+        margin: 0;
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: .35em;
+        text-indent: .35em;
+        color: var(--accent);
+      }
+      header.board-head p {
+        margin: 10px 0 0;
+        font-size: 14px;
+        color: var(--ink-soft);
+        letter-spacing: .12em;
+      }
+      .notice {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        box-shadow: var(--shadow);
+        padding: 22px 24px 18px;
+        margin-top: 20px;
+      }
+      .notice .meta {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .notice time {
+        font-size: 13px;
+        color: var(--ink-faint);
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        white-space: nowrap;
+      }
+      .notice .tag {
+        font-size: 12px;
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-radius: 999px;
+        padding: 2px 10px;
+        white-space: nowrap;
+      }
+      .notice h2 {
+        margin: 8px 0 6px;
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1.45;
+      }
+      .notice .body {
+        font-size: 16px;
+        color: var(--ink);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .notice .body p { margin: 0 0 10px; }
+      .notice .body p:last-child { margin-bottom: 0; }
+      .empty {
+        text-align: center;
+        padding: 72px 20px;
+        color: var(--ink-faint);
+      }
+      .empty .bell {
+        width: 44px;
+        height: 44px;
+        margin: 0 auto 14px;
+        color: var(--ink-faint);
+        opacity: .7;
+      }
+      .empty p { margin: 0; font-size: 16px; letter-spacing: .08em; }
+      footer.board-foot {
+        margin-top: 40px;
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--ink-faint);
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      @media (max-width: 480px) {
+        .wrap { padding: 28px 14px 48px; }
+        header.board-head h1 { font-size: 28px; }
+        .notice { padding: 18px 16px 14px; }
+        .notice h2 { font-size: 19px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="board-head">
+        <h1>通知公告</h1>
+        <p>最新通知发布于此，请留意查看</p>
+      </header>
+
+      <section id="list" aria-live="polite"></section>
+
+      <footer class="board-foot">通知按发布时间从新到旧排列，每条保留 2 天。</footer>
+    </main>
+
+    <script>
+      // 通知数据：发布新通知时把条目加到这个数组里（最新的写在前面也可以，
+      // 页面会自动按时间排序）。time 用 ISO 时间字符串。
+      var NOTICES = [
+        // 示例格式（取消注释并改成真实内容即可发布）：
+        // { title: "标题", body: "通知正文……", time: "2026-11-27T09:00:00+08:00" }
+      ];
+
+      var TWO_DAYS = 2 * 24 * 60 * 60 * 1000;
+      var MAX_SHOW = 10;
+
+      function visibleNotices() {
+        var now = Date.now();
+        return NOTICES
+          .map(function (n) {
+            return { title: n.title, body: n.body, ts: new Date(n.time).getTime() };
+          })
+          .filter(function (n) {
+            return !isNaN(n.ts) && now - n.ts < TWO_DAYS && n.ts <= now;
+          })
+          .sort(function (a, b) { return b.ts - a.ts; })
+          .slice(0, MAX_SHOW);
+      }
+
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+      function formatTime(ts) {
+        var d = new Date(ts);
+        return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 " +
+          pad(d.getHours()) + ":" + pad(d.getMinutes());
+      }
+
+      function isNew(ts) {
+        return Date.now() - ts < 24 * 60 * 60 * 1000;
+      }
+
+      function render() {
+        var list = document.getElementById("list");
+        var items = visibleNotices();
+        list.innerHTML = "";
+
+        if (items.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "empty";
+          empty.innerHTML =
+            '<svg class="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>' +
+            '<path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>' +
+            "<p>暂无通知</p>";
+          list.appendChild(empty);
+          return;
+        }
+
+        items.forEach(function (n) {
+          var card = document.createElement("article");
+          card.className = "notice";
+
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          var time = document.createElement("time");
+          time.textContent = formatTime(n.ts);
+          meta.appendChild(time);
+          if (isNew(n.ts)) {
+            var tag = document.createElement("span");
+            tag.className = "tag";
+            tag.textContent = "新发布";
+            meta.appendChild(tag);
+          }
+          card.appendChild(meta);
+
+          if (n.title) {
+            var h = document.createElement("h2");
+            h.textContent = n.title;
+            card.appendChild(h);
+          }
+
+          var body = document.createElement("div");
+          body.className = "body";
+          String(n.body || "").split(/\n{2,}/).forEach(function (para) {
+            var p = document.createElement("p");
+            p.textContent = para;
+            body.appendChild(p);
+          });
+          card.appendChild(body);
+
+          list.appendChild(card);
+        });
+      }
+
+      render();
+      // 页面开着的时候，每分钟检查一次，过期的通知自动撤下。
+      setInterval(render, 60 * 1000);
+    </script>
+  </body>
 </html>
