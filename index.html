@@ -122,6 +122,18 @@
         opacity: .7;
       }
       .empty p { margin: 0; font-size: 16px; letter-spacing: .08em; }
+      .empty .retry {
+        margin-top: 18px;
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 14px;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px 22px;
+        cursor: pointer;
+      }
+      .empty .retry:hover { border-color: var(--accent); }
       footer.board-foot {
         margin-top: 40px;
         text-align: center;
@@ -150,20 +162,29 @@
     </main>
 
     <script>
-      // 通知数据：发布新通知时把条目加到这个数组里（最新的写在前面也可以，
-      // 页面会自动按时间排序）。time 用 ISO 时间字符串。
-      var NOTICES = [
-        { title: "", body: "大家好好好好好好好好", time: "2026-11-27T21:26:31+08:00" }
-      ];
+      // 通知从 Cloudflare Worker 拉取：管理员在管理端发一条，这里刷新即可看到。
+      var API_URL = "https://myshcm-notices.my0-0000.workers.dev/api/notices";
 
       var TWO_DAYS = 2 * 24 * 60 * 60 * 1000;
       var MAX_SHOW = 10;
 
+      var notices = [];   // 最近一次成功拉到的通知
+      var loaded = false; // 是否已经成功拉到过一次
+
+      function noticeTime(n) {
+        var t = n.time;
+        if (t === undefined || t === null) t = n.createdAt;
+        if (t === undefined || t === null) t = n.created_at;
+        if (t === undefined || t === null) t = n.date;
+        if (typeof t === "number") return t;
+        return new Date(t).getTime();
+      }
+
       function visibleNotices() {
         var now = Date.now();
-        return NOTICES
+        return notices
           .map(function (n) {
-            return { title: n.title, body: n.body, ts: new Date(n.time).getTime() };
+            return { title: n.title || "", body: n.body || n.content || "", ts: noticeTime(n) };
           })
           .filter(function (n) {
             return !isNaN(n.ts) && now - n.ts < TWO_DAYS && n.ts <= now;
@@ -182,6 +203,25 @@
 
       function isNew(ts) {
         return Date.now() - ts < 24 * 60 * 60 * 1000;
+      }
+
+      function showMessage(text, withRetry) {
+        var list = document.getElementById("list");
+        list.innerHTML = "";
+        var box = document.createElement("div");
+        box.className = "empty";
+        var p = document.createElement("p");
+        p.textContent = text;
+        box.appendChild(p);
+        if (withRetry) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "retry";
+          btn.textContent = "重新加载";
+          btn.addEventListener("click", loadNotices);
+          box.appendChild(btn);
+        }
+        list.appendChild(box);
       }
 
       function render() {
@@ -237,9 +277,32 @@
         });
       }
 
-      render();
-      // 页面开着的时候，每分钟检查一次，过期的通知自动撤下。
-      setInterval(render, 60 * 1000);
+      function loadNotices() {
+        if (!loaded) showMessage("正在加载通知…", false);
+        fetch(API_URL, { cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            var arr = Array.isArray(data) ? data : (data && data.notices) || [];
+            notices = arr;
+            loaded = true;
+            render();
+          })
+          .catch(function () {
+            // 拉取失败：从没成功过就提示重试；成功过则保留上次的内容继续显示。
+            if (!loaded) {
+              showMessage("通知加载失败，请检查网络后重试。", true);
+            } else {
+              render();
+            }
+          });
+      }
+
+      loadNotices();
+      // 页面开着的时候，每分钟重新拉一次：新通知自动出现，过期的自动撤下。
+      setInterval(loadNotices, 60 * 1000);
     </script>
   </body>
 </html>
